@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAPEX-MSP-001 Live Dashboard — Ozone Overseas</title>
+<style>
+  :root{--navy:#002060;--gold:#FFC000;--navy2:#1a3a7a;--ink:#1a1a2e;--grey:#6b7280;--line:#dde3ee;--bg:#eef1f7;--green:#1e8e5a;--amber:#d98a00;--red:#c0392b;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);font-size:13px;line-height:1.45;}
+  .serif{font-family:"Times New Roman",Georgia,serif;}
+
+  .masthead{background:linear-gradient(135deg,var(--navy),#001233);color:#fff;padding:18px 28px;border-bottom:4px solid var(--gold);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
+  .mh-l{display:flex;align-items:center;gap:16px;}
+  .mark{width:48px;height:48px;border:3px solid var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:bold;font-size:21px;}
+  .masthead h1{font-size:15px;letter-spacing:3px;}
+  .masthead p{font-size:10px;color:#b9c6e6;letter-spacing:1px;}
+  .mh-doc{font-size:10px;color:#cdd8f0;text-align:right;}
+  .mh-doc b{color:var(--gold);}
+  .titleband{background:var(--gold);color:var(--navy);text-align:center;padding:9px;}
+  .titleband b{font-size:18px;}.titleband span{display:block;font-size:10px;letter-spacing:3px;text-transform:uppercase;}
+
+  .nav{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;padding:0 8px;box-shadow:0 2px 8px rgba(0,0,0,.05);align-items:center;}
+  .nav a{padding:11px 10px;font-size:10px;font-weight:bold;color:var(--grey);text-decoration:none;border-bottom:3px solid transparent;cursor:pointer;}
+  .nav a:hover{color:var(--navy);background:#f4f6fb;}.nav a.act{color:var(--navy);border-bottom-color:var(--gold);}
+  .nav .back{margin-right:auto;color:var(--navy);font-weight:bold;display:flex;align-items:center;gap:5px;}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:16px 16px 90px;}
+  section{background:#fff;border:1px solid var(--line);border-radius:7px;margin-bottom:18px;overflow:hidden;scroll-margin-top:54px;}
+  .sh{background:var(--navy);color:#fff;padding:11px 18px;display:flex;align-items:center;gap:10px;}
+  .sh .n{background:var(--gold);color:var(--navy);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px;flex-shrink:0;}
+  .sh h2{font-size:15px;}
+  .sb{padding:16px 18px;}
+
+  /* MACHINE LIST */
+  .list-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;}
+  .list-head h2{font-size:22px;color:var(--navy);}
+  .list-head p{font-size:12px;color:var(--grey);}
+  .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;}
+  .mcard{background:#fff;border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:9px;padding:16px;cursor:pointer;transition:.15s;position:relative;box-shadow:0 2px 6px rgba(0,32,96,.05);}
+  .mcard:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,32,96,.16);border-top-color:var(--navy);}
+  .mcard h3{color:var(--navy);font-size:16px;margin-bottom:3px;padding-right:24px;}
+  .mcard .sub{font-size:11px;color:var(--grey);margin-bottom:11px;}
+  .mcard .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+  .tag{font-size:9.5px;font-weight:bold;padding:3px 8px;border-radius:20px;background:#eef2fc;color:var(--navy);text-transform:uppercase;letter-spacing:.4px;}
+  .tag.plant{background:#fff7e6;color:var(--amber);}
+  .mcard .val{font-size:13px;font-weight:bold;color:var(--navy);margin-bottom:10px;}
+  .mcard .val span{color:var(--grey);font-weight:normal;font-size:11px;}
+  .st-badge{position:absolute;top:14px;right:14px;font-size:9px;font-weight:bold;padding:3px 8px;border-radius:5px;color:#fff;text-transform:uppercase;}
+  .st-Active{background:var(--navy2);}.st-Approved{background:var(--green);}.st-Rejected{background:var(--red);}.st-Hold{background:var(--amber);}.st-Completed{background:#555;}
+  .mc-track{height:8px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:4px;}
+  .mc-fill{height:100%;background:linear-gradient(90deg,var(--navy),var(--navy2));}
+  .mc-meta{display:flex;justify-content:space-between;font-size:10px;color:var(--grey);margin-top:5px;}
+  .mc-del{display:block;margin:9px 0 0 auto;width:fit-content;font-size:10px;color:var(--red);background:none;border:none;cursor:pointer;opacity:.55;}
+  .mc-del:hover{opacity:1;text-decoration:underline;}
+  .addcard{border:2px dashed var(--navy2);background:#f8faff;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--navy);font-weight:bold;min-height:170px;border-top:2px dashed var(--navy2);}
+  .addcard .plus{font-size:38px;line-height:1;color:var(--gold);}
+  .addcard:hover{background:#eef2fc;}
+
+  .dsum{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;}
+  @media(max-width:900px){.dsum{grid-template-columns:repeat(3,1fr);}}
+  @media(max-width:520px){.dsum{grid-template-columns:repeat(2,1fr);}}
+  .kpi{background:linear-gradient(135deg,#fff,#f4f6fb);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:8px;padding:12px;text-align:center;}
+  .kpi .lab{font-size:9.5px;color:var(--grey);text-transform:uppercase;letter-spacing:.5px;}
+  .kpi .val{font-size:21px;font-weight:bold;color:var(--navy);line-height:1.1;margin-top:5px;word-break:break-word;}
+  .kpi .val.sm{font-size:14px;}
+  .verdict{margin-top:14px;padding:12px 16px;border-radius:8px;font-weight:bold;text-align:center;font-size:14px;background:#eef2fc;color:var(--navy);border:1px dashed var(--navy2);}
+
+  .fg{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  .fg.c3{grid-template-columns:repeat(3,1fr);}.fg.c2{grid-template-columns:repeat(2,1fr);}
+  .fg>div{background:#fff;padding:8px 11px;}
+  .fg .k{font-size:9px;color:var(--grey);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:3px;}
+  .fld{border:none;outline:none;width:100%;font-size:12.5px;color:var(--navy);font-weight:bold;background:#fffef2;padding:3px 4px;border-radius:3px;font-family:Arial;}
+  .fld:focus{outline:2px solid var(--gold);}
+  .subhd{font-size:11px;font-weight:bold;color:var(--navy);text-transform:uppercase;letter-spacing:1px;margin:16px 0 8px;border-left:4px solid var(--gold);padding-left:8px;}
+
+  .prog-wrap{padding:14px 18px;background:#fbfcff;border-bottom:1px solid var(--line);}
+  .ptrack{height:10px;background:var(--line);border-radius:6px;overflow:hidden;}
+  .pfill{height:100%;width:0;background:linear-gradient(90deg,var(--navy),var(--navy2));transition:width .4s;}
+  .pmeta{display:flex;justify-content:space-between;font-size:12px;margin-top:7px;color:var(--grey);}.pmeta b{color:var(--navy);}
+  .phase{padding:6px 18px;background:#eef2fc;font-size:11px;font-weight:bold;letter-spacing:1px;color:var(--navy);text-transform:uppercase;border-left:4px solid var(--gold);}
+  .step{display:flex;align-items:center;gap:12px;padding:8px 18px;border-bottom:1px solid var(--line);cursor:pointer;}
+  .step:hover{background:#f8faff;}
+  .step .sn{width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px;color:var(--grey);flex-shrink:0;}
+  .step.done .sn{background:var(--green);border-color:var(--green);color:#fff;}
+  .step .sname{flex:1;font-weight:bold;color:var(--navy);font-size:13px;}
+  .step .sout{font-size:10.5px;color:var(--grey);max-width:34%;text-align:right;}
+  .step .sown{font-size:10px;background:#eef2fc;color:var(--navy);padding:2px 7px;border-radius:4px;font-weight:bold;}
+  .step input.chk{width:17px;height:17px;accent-color:var(--green);}
+  .gateflag{font-size:9px;font-weight:bold;color:var(--amber);background:#fff7e6;border:1px solid var(--amber);padding:1px 6px;border-radius:4px;margin-left:6px;}
+
+  table{width:100%;border-collapse:collapse;font-size:12px;}
+  th{background:var(--navy);color:#fff;padding:8px 9px;text-align:left;font-size:10.5px;border:1px solid #001541;}
+  td{padding:6px 9px;border:1px solid var(--line);vertical-align:middle;}
+  tr:nth-child(even) td{background:#f8faff;}
+  .rn{background:#eef1f7;color:var(--grey);text-align:center;width:26px;font-weight:bold;}
+  .grp td{background:var(--navy)!important;color:var(--gold);font-weight:bold;letter-spacing:1px;font-size:10.5px;text-transform:uppercase;}
+  .comp{font-weight:bold;color:var(--navy);}
+  td[contenteditable]{background:#fffef2;}td[contenteditable]:focus{outline:2px solid var(--gold);background:#fff;}
+  select.in{border:1px solid var(--line);font-size:11px;font-weight:bold;padding:4px;border-radius:4px;width:100%;font-family:Arial;}
+  .tbl-scroll{overflow-x:auto;}
+
+  .summary{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+  .pill{padding:6px 12px;border-radius:6px;font-size:12px;font-weight:bold;color:#fff;}
+  .pill.tot{background:var(--navy);}.pill.ok{background:var(--green);}.pill.pend{background:var(--amber);}.pill.dev{background:var(--red);}
+
+  .scoretbl input.vn{border:none;background:transparent;color:#fff;font-weight:bold;font-size:11px;width:100%;text-align:center;border-bottom:1px dashed var(--gold);font-family:Arial;}
+  .scoretbl input.vn::placeholder{color:#b9c6e6;}
+  .crit{font-weight:bold;color:var(--navy);}
+  .wt{text-align:center;font-weight:bold;background:var(--navy)!important;color:#fff;}
+  select.sc{width:56px;border:1px solid var(--line);border-radius:4px;padding:4px;font-weight:bold;text-align:center;font-family:Arial;font-size:12px;}
+  .totrow td{background:var(--gold)!important;color:var(--navy);font-weight:bold;font-size:13px;text-align:center;}
+  .totrow td:first-child{text-align:left;}
+  .winner{background:#1e8e5a!important;color:#fff!important;}
+  .rankbadge{font-size:10px;display:block;font-weight:normal;}
+
+  .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media(max-width:760px){.calc-grid{grid-template-columns:1fr;}}
+  .calc-out{background:#f4f6fb;border-radius:8px;padding:14px;}
+  .calc-out .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;}
+  .calc-out .row b{color:var(--navy);font-size:16px;}
+  .legend{font-size:11px;color:var(--grey);margin-top:10px;padding:9px 12px;background:#fff7e6;border-left:3px solid var(--amber);border-radius:3px;}.legend b{color:var(--amber);}
+
+  .risk-opt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  @media(max-width:760px){.risk-opt{grid-template-columns:repeat(2,1fr);}}
+  .ropt{border:2px solid var(--line);border-radius:8px;padding:12px;cursor:pointer;transition:.15s;}
+  .ropt:hover{border-color:var(--gold);}
+  .ropt.sel{border-color:var(--navy);background:#eef2fc;}
+  .ropt h4{color:var(--navy);font-size:13px;margin-bottom:5px;}
+  .ropt .band-edit{border:1px dashed var(--gold);background:#fffef2;width:100%;font-size:11px;color:var(--navy);font-weight:bold;border-radius:3px;padding:3px 4px;font-family:Arial;}
+  .ropt .ap{font-size:11px;color:var(--navy);font-weight:bold;margin-top:6px;}
+
+  /* RACI */
+  .raci td.r{background:#1e8e5a!important;color:#fff;font-weight:bold;text-align:center;}
+  .raci td.a{background:#002060!important;color:var(--gold);font-weight:bold;text-align:center;}
+  .raci td.c{background:#d98a00!important;color:#fff;font-weight:bold;text-align:center;}
+  .raci td.i{background:#dfe6f5!important;color:var(--navy);font-weight:bold;text-align:center;}
+  .raci th{font-size:9.5px;}.raci td:first-child{text-align:left;font-weight:bold;color:var(--navy);font-size:11px;}
+  .raci-key{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;margin-top:10px;}
+  .raci-key span{padding:3px 9px;border-radius:5px;font-weight:bold;color:#fff;}
+
+  .signoff-tbl input{border:none;background:#fffef2;width:100%;font-size:11px;padding:3px;font-family:Arial;color:var(--navy);}
+  .signoff-tbl input:focus{outline:2px solid var(--gold);}
+
+  .foot{text-align:center;font-size:10px;color:var(--grey);margin-top:8px;padding-top:12px;border-top:2px solid var(--navy);}.foot b{color:var(--navy);}
+
+  .actions{position:fixed;bottom:16px;right:16px;display:flex;gap:9px;z-index:50;}
+  .actions button{border:2px solid var(--gold);padding:10px 15px;border-radius:30px;font-weight:bold;font-size:12px;cursor:pointer;box-shadow:0 6px 16px rgba(0,32,96,.3);}
+  .b-print{background:var(--navy);color:#fff;}.b-print:hover{background:var(--gold);color:var(--navy);}
+  .b-csv{background:var(--gold);color:var(--navy);}.b-csv:hover{background:var(--navy);color:#fff;}
+  .b-new{background:#fff;color:var(--navy);}
+
+  .saved{position:fixed;bottom:18px;left:18px;background:var(--green);color:#fff;font-size:11px;font-weight:bold;padding:7px 14px;border-radius:20px;opacity:0;transition:.3s;z-index:60;pointer-events:none;}
+  .saved.show{opacity:1;}
+
+  .hide{display:none!important;}
+  @media print{.nav,.actions,.mc-del,.saved{display:none!important;}body{background:#fff;}section{break-inside:avoid;}#listView{display:none!important;}#machineView{display:block!important;}}
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="mh-l"><div class="mark">OZ</div><div><h1>OZONE OVERSEAS</h1><p>ARCHITECTURAL HARDWARE &amp; SECURITY SOLUTIONS</p></div></div>
+  <div class="mh-doc"><div><b>DOC NO.</b> CAPEX-MSP-001</div><div><b>VERSION</b> V1.0</div><div><b>PLANTS</b> Kala Amb · Ghiloth</div></div>
+</div>
+<div class="titleband"><span>Live Decision-Making Dashboard</span><b class="serif">CAPEX Machine Selection, Evaluation &amp; Approval</b></div>
+
+<!-- NAV (machine view only) -->
+<div class="nav hide" id="nav">
+  <a class="back" id="backBtn">‹ Back to machine list</a>
+  <a data-go="s0" class="act">Identification</a>
+  <a data-go="sd">Summary</a>
+  <a data-go="s1">Process</a>
+  <a data-go="s2">Scorecard</a>
+  <a data-go="sm">Make Verify</a>
+  <a data-go="s3">Financials</a>
+  <a data-go="sr">Risk</a>
+  <a data-go="s4">Approval</a>
+  <a data-go="sraci">RACI</a>
+  <a data-go="stl">Timeline</a>
+  <a data-go="satt">Attachments</a>
+  <a data-go="s5">Recommendation</a>
+</div>
+
+<div class="wrap">
+
+  <!-- ===================== MACHINE LIST VIEW ===================== -->
+  <div id="listView">
+    <div class="list-head">
+      <div>
+        <h2 class="serif">Active CAPEX Machine Requests</h2>
+        <p>Select a machine to open its full CAPEX journey — identification through post-implementation review. All data is saved automatically in this browser.</p>
+      </div>
+    </div>
+    <div class="mgrid" id="mgrid"></div>
+  </div>
+
+  <!-- ===================== PER-MACHINE VIEW ===================== -->
+  <div id="machineView" class="hide"></div>
+
+  <div class="foot">
+    <p><b>OZONE OVERSEAS PVT. LTD.</b> — CAPEX Machine Selection Decision Dashboard — Doc CAPEX-MSP-001 · V1.0</p>
+    <p>Confidential | For Internal CapEx Evaluation &amp; Approval. Uncontrolled when printed.</p>
+  </div>
+</div>
+
+<div class="actions" id="actions"></div>
+<div class="saved" id="saved">✓ Saved</div>
+
+<script>
+/* ========================================================= DATA DEFINITIONS ========================================================= */
+const STEPS=[
+ {p:"PHASE 1 — NEED IDENTIFICATION",n:1,name:"Need Identification",own:"Initiator",out:"Requirement note + problem statement"},
+ {p:"PHASE 1 — NEED IDENTIFICATION",n:2,name:"Location Confirmation",own:"Production+Engg",out:"Location feasibility confirmation"},
+ {p:"PHASE 1 — NEED IDENTIFICATION",n:3,name:"Data Collection",own:"Initiator",out:"Baseline data sheet"},
+ {p:"PHASE 1 — NEED IDENTIFICATION",n:4,name:"Preliminary CapEx Request",own:"Initiator/HOD",out:"CapEx request form"},
+ {p:"PHASE 2 — TECHNICAL + COMMERCIAL EVALUATION",n:5,name:"Technical Feasibility",own:"Engg/Maint/Prod",out:"Technical specification sheet"},
+ {p:"PHASE 2 — TECHNICAL + COMMERCIAL EVALUATION",n:6,name:"Vendor Discovery",own:"Purchase+Tech",out:"Vendor offer set"},
+ {p:"PHASE 2 — TECHNICAL + COMMERCIAL EVALUATION",n:7,name:"Machine Evaluation",own:"Evaluation Committee",out:"Comparison sheet + make verification",gate:1},
+ {p:"PHASE 2 — TECHNICAL + COMMERCIAL EVALUATION",n:8,name:"Financial Justification",own:"Finance+Initiator",out:"Financial justification sheet"},
+ {p:"PHASE 2 — TECHNICAL + COMMERCIAL EVALUATION",n:9,name:"Risk & Compliance Review",own:"EHS/Quality/Engg",out:"Risk clearance checklist",gate:2},
+ {p:"PHASE 3 — APPROVAL + IMPLEMENTATION",n:10,name:"CapEx Approval Note",own:"Initiator/HOD",out:"Final approval note"},
+ {p:"PHASE 3 — APPROVAL + IMPLEMENTATION",n:11,name:"Approval Routing",own:"CapEx Coord/Finance",out:"Approved CapEx"},
+ {p:"PHASE 3 — APPROVAL + IMPLEMENTATION",n:12,name:"Purchase Order",own:"Purchase",out:"PO / contract release"},
+ {p:"PHASE 3 — APPROVAL + IMPLEMENTATION",n:13,name:"Delivery & Installation",own:"Projects/Maint",out:"Installed machine"},
+ {p:"PHASE 3 — APPROVAL + IMPLEMENTATION",n:14,name:"Commissioning & Trial",own:"Tech Team+Vendor",out:"Commissioning report / SAT"},
+ {p:"PHASE 3 — APPROVAL + IMPLEMENTATION",n:15,name:"Handover & Capitalization",own:"Finance+Maint+User",out:"Asset handover file"},
+ {p:"PHASE 3 — APPROVAL + IMPLEMENTATION",n:16,name:"Post-Implementation Review",own:"Factory Head+Finance",out:"Benefit realization (30/60/90d)"}
+];
+const CRIT=[["Technical Fit",25],["Quality Capability",15],["Safety & Compliance",10],["Commercial Cost",15],["Service Support",15],["Delivery & Installation",10],["Warranty & Lifecycle",10]];
+const MV_GROUPS=[
+ {g:"A · ELECTRICALS & CONTROLS",items:[["Main Drive Motor","Siemens / ABB / Crompton / Bharat Bijlee"],["VFD / AC Drive","Schneider / ABB / Siemens / Delta"],["Servo Motor & Drive","Yaskawa / Mitsubishi / Fanuc / Delta"],["PLC / Controller","Siemens / Allen-Bradley / Mitsubishi / Delta"],["HMI / Touch Panel","Siemens / Pro-face / Delta / Weintek"],["Switchgear (Contactor/MCB)","Schneider / Siemens / L&T / ABB"],["Sensors / Proximity Switch","Omron / Sick / Pepperl+Fuchs"],["Power & Control Cables","Polycab / Lapp / Finolex / KEI"]]},
+ {g:"B · MECHANICAL & POWER TRANSMISSION",items:[["Bearings","SKF / FAG / NSK / Timken"],["Gearbox / Geared Motor","Bonfiglioli / SEW / Elecon"],["Couplings","Lovejoy / Fenner / KTR"],["Linear Guides / Ball Screws","Hiwin / THK / PMI / Rexroth"],["Belts / Chains","Fenner / Gates / Rexnord"]]},
+ {g:"C · PNEUMATICS & HYDRAULICS",items:[["Pneumatic Cylinders / Valves","Festo / SMC / Janatics"],["FRL / Air Preparation","Festo / SMC / Janatics"],["Hydraulic Power Pack / Valves","Bosch Rexroth / Yuken / Vickers"],["Seals","Hallite / Parker / Trelleborg"]]},
+ {g:"D · SAFETY & INSTRUMENTATION",items:[["Safety Light Curtain","Sick / Omron / Pilz / Banner"],["Safety Relay / E-Stop","Pilz / Schneider / Omron"],["Pressure / Flow Gauges","Wika / Forbes Marshall"],["Lubrication System","Cenlub / Dropsa / SKF"]]}
+];
+const MV_FLAT=[];MV_GROUPS.forEach(g=>g.items.forEach(it=>MV_FLAT.push(it)));
+const RISK_ITEMS=[
+ ["EHS / Machine Safety","Guarding, e-stop, interlocks, ergonomics","EHS"],
+ ["Statutory / Legal Compliance","Factory Act, CE/ISO, statutory approvals","EHS / Legal"],
+ ["Quality / Process Capability","Tolerance, repeatability, inspection plan","Quality"],
+ ["Utility Availability","Power load, air, water, cooling, earthing","Maintenance / Utilities"],
+ ["Civil / Foundation Readiness","Floor strength, foundation, vibration, access","Projects / Engineering"],
+ ["IT / Automation / Cyber","PLC/SCADA, network, data logging, security","IT / Automation"],
+ ["Manpower / Training Plan","Operator availability & training readiness","Production / HR"],
+ ["Make Verification Complete","All critical-component makes verified (Step 7)","Engineering"]
+];
+const TIERS=[
+ {t:"Low Value / Low Risk",band:"< ₹___ (set DoA)",ap:"Factory / Functional Head"},
+ {t:"Medium Value / Medium Risk",band:"₹___ – ₹___",ap:"Operations Head + Finance Head"},
+ {t:"High Value / High Risk",band:"₹___ – ₹___",ap:"CFO / MD / CapEx Committee"},
+ {t:"Critical / Strategic",band:"> ₹___",ap:"MD / Board (per DoA)"}
+];
+const TIMELINE=[
+ "Requirement note prepared","Location & feasibility confirmed","Baseline data collected","Technical specification frozen",
+ "Vendor offers received","Vendor evaluation & make verification","Financial justification approved","Risk & compliance cleared",
+ "CapEx note approved","PO released","Delivery received","Installation completed","Commissioning & trial / SAT","Handover, capitalization & PIR"
+];
+const ATTACHMENTS=[
+ "Machine requirement form with reason and justification",
+ "Location / layout drawing showing proposed installation area",
+ "Baseline data: capacity, downtime, rejection, cost, manpower, demand forecast",
+ "Technical specification sheet (approved by user and engineering)",
+ "Minimum 2–3 vendor quotations (or single-source justification)",
+ "Vendor comparison sheet (technical + commercial)",
+ "Financial justification: landed cost, payback, ROI, operating cost",
+ "EHS and quality clearance checklist",
+ "Utility, civil, foundation and installation readiness checklist",
+ "Implementation timeline with delivery, install, trial, training, handover milestones"
+];
+const RACI_ROLES=["Initiator","HOD","Factory Head","Engineering","Quality","EHS","Purchase","Finance","Management"];
+const RACI_STAGES=[
+ ["Need identification","A","R","I","C","I","I","I","I","I"],
+ ["Location feasibility","R","A","C","R","I","C","I","I","I"],
+ ["Technical specification","C","A","I","R","C","C","C","I","I"],
+ ["Vendor identification","C","A","I","C","I","I","R","C","I"],
+ ["Vendor evaluation","C","A","C","R","C","C","R","C","I"],
+ ["Financial justification","R","A","C","C","I","I","C","R","C"],
+ ["Approval routing","I","R","C","I","I","I","C","A","A"],
+ ["PO release","I","C","I","I","I","I","R","A","I"],
+ ["Installation","C","I","A","R","I","C","C","I","I"],
+ ["Commissioning","R","I","A","R","C","C","C","I","I"],
+ ["Post-implementation review","C","C","A","C","C","I","I","R","C"]
+];
+
+const CAPTURE_FIELDS=[
+ ["currentProcess","Current Process"],["proposedProcess","Proposed Process"],
+ ["currentCapacity","Current Capacity"],["requiredCapacity","Required Capacity"],
+ ["currentRejection","Current Rejection / Rework"],["targetImprovement","Target Improvement"],
+ ["currentManpower","Current Manpower"],["manpowerAfter","Manpower After Installation"],
+ ["currentDowntime","Current Downtime"],["downtimeReduction","Expected Downtime Reduction"],
+ ["budgetAvail","Budget Availability"],["utilityReq","Utility Requirement"],
+ ["spaceReq","Space Requirement"],["safetyReq","Safety Requirement"],
+ ["qualityReq","Quality Requirement"],["captureRemarks","Remarks"]
+];
+const LOC_FIELDS=[
+ ["locPlant","Factory / Plant (name, city, state)"],["locCode","Plant Code"],
+ ["locDept","Department / Process Area"],["locFloor","Installation Location (floor, bay, pillar ref)"],
+ ["locArea","Available Area (sq.m)"],["locDrawing","Layout Drawing Ref"],
+ ["locUtility","Utility Availability (power, air, water, cooling, earthing)"],["locCivil","Civil & Foundation Need"],
+ ["locMaterial","Material Movement (crane / forklift access)"],["locSafety","Safety Clearance (safe zone, fire, guarding)"]
+];
+
+/* ========================================================= STATE ========================================================= */
+const LS_KEY='ozone-capex-machines-v1';
+let machines={}, activeId=null, selTier=null;
+
+function blankMachine(id,seed){
+  const m={
+    id, name:"", plant:"Kala Amb", dept:"Production", category:"New",
+    driver:"Capacity Expansion", urgency:"This Quarter", preparedBy:"", capexNo:"", estValue:"", status:"Active",
+    capture:{}, location:{},
+    steps:Array(16).fill(false),
+    vendorNames:{A:"Vendor A",B:"Vendor B",C:"Vendor C"},
+    scores:{A:Array(7).fill(0),B:Array(7).fill(0),C:Array(7).fill(0)},
+    mv:MV_FLAT.map(it=>({makes:it[1],offered:"",approved:"",status:"Pending",remarks:""})),
+    fin:{cost:"",civil:"",benefit:"",opex:"",life:"",hurdle:""},
+    sens:{best:"",base:"",worst:""},
+    risk:RISK_ITEMS.map(()=>({status:"Pending",remarks:""})),
+    tierIdx:null, tierBands:TIERS.map(t=>t.band),
+    timeline:TIMELINE.map(()=>({date:"",owner:"",status:"Open"})),
+    attachments:Array(10).fill(false),
+    signoff:[
+      {role:"Initiator / User Dept",name:"",desig:"",dept:"",date:""},
+      {role:"HOD / Department Head",name:"",desig:"",dept:"",date:""},
+      {role:"Engineering / Maintenance",name:"",desig:"",dept:"",date:""},
+      {role:"Quality",name:"",desig:"",dept:"",date:""},
+      {role:"EHS",name:"",desig:"",dept:"",date:""},
+      {role:"Purchase",name:"",desig:"",dept:"",date:""},
+      {role:"Finance",name:"",desig:"",dept:"",date:""},
+      {role:"Approving Authority",name:"",desig:"",dept:"",date:""}
+    ],
+    rec:{machine:"",location:"",reason:"",investment:"",benefit:"",decision:"Pending"}
+  };
+  return Object.assign(m,seed||{});
+}
+
+const SEED=[
+ {id:"pvd-001",name:"PVD Coating Machine",plant:"Kala Amb",dept:"Production",category:"New",driver:"Technology Upgrade",urgency:"This Quarter",estValue:"₹1.5–3.0 Cr",preparedBy:""},
+ {id:"grind-002",name:"Auto Grinding Machine",plant:"Ghiloth",dept:"Production",category:"Replacement",driver:"Quality Improvement",urgency:"FY Plan",estValue:"₹25–60 Lakh",preparedBy:""},
+ {id:"bender-003",name:"Panel Bender Machine",plant:"Kala Amb",dept:"Production",category:"New",driver:"Capacity Expansion",urgency:"Immediate",estValue:"₹1.0–2.5 Cr",preparedBy:""},
+ {id:"slit-004",name:"Slitting Coil Machine",plant:"Ghiloth",dept:"Production",category:"New",driver:"Cost Reduction",urgency:"This Quarter",estValue:"₹50 L–1.5 Cr",preparedBy:""}
+];
+
+function load(){
+  try{const raw=localStorage.getItem(LS_KEY);if(raw){machines=JSON.parse(raw);return;}}catch(e){}
+  machines={};SEED.forEach(s=>machines[s.id]=blankMachine(s.id,s));
+  save();
+}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(machines));}catch(e){}flashSaved();}
+let savedT=null;
+function flashSaved(){const s=document.getElementById('saved');s.classList.add('show');clearTimeout(savedT);savedT=setTimeout(()=>s.classList.remove('show'),1100);}
+
+/* ========================================================= MACHINE LIST ========================================================= */
+function pctComplete(m){return Math.round(m.steps.filter(Boolean).length/16*100);}
+function renderList(){
+  const g=document.getElementById('mgrid');g.innerHTML='';
+  Object.values(machines).forEach(m=>{
+    const pct=pctComplete(m);
+    const stClass='st-'+(m.status==='On Hold'?'Hold':m.status);
+    const d=document.createElement('div');d.className='mcard';
+    d.innerHTML=`<span class="st-badge ${stClass}">${m.status}</span>
+      <h3>${esc(m.name||'Untitled Machine')}</h3>
+      <div class="sub">${esc(m.dept||'—')}</div>
+      <div class="tags"><span class="tag plant">${esc(m.plant)}</span><span class="tag">${esc(m.category)}</span><span class="tag">${esc(m.driver)}</span></div>
+      <div class="val">${esc(m.estValue||'—')} <span>est. value · ${esc(m.urgency)}</span></div>
+      <div class="mc-track"><div class="mc-fill" style="width:${pct}%"></div></div>
+      <div class="mc-meta"><span>${m.steps.filter(Boolean).length}/16 steps</span><span>${pct}% complete</span></div>
+      <button class="mc-del" data-del="${m.id}">Delete</button>`;
+    d.addEventListener('click',e=>{if(e.target.dataset.del)return;openMachine(m.id);});
+    g.appendChild(d);
+  });
+  const add=document.createElement('div');add.className='mcard addcard';
+  add.innerHTML=`<div class="plus">+</div><div>New CAPEX Request</div>`;
+  add.addEventListener('click',addMachine);
+  g.appendChild(add);
+}
+document.addEventListener('click',e=>{
+  if(e.target.dataset.del){e.stopPropagation();const id=e.target.dataset.del;
+    if(confirm('Delete "'+(machines[id].name||'this machine')+'"? This cannot be undone.')){delete machines[id];save();renderList();}}
+});
+function addMachine(){
+  const id='m-'+Object.keys(machines).length+'-'+(Object.keys(machines).reduce((a,k)=>a+k.length,7));
+  machines[id]=blankMachine(id,{name:"New Machine"});save();openMachine(id);
+}
+
+/* ========================================================= OPEN / CLOSE ========================================================= */
+function showList(){
+  document.getElementById('listView').classList.remove('hide');
+  document.getElementById('machineView').classList.add('hide');
+  document.getElementById('nav').classList.add('hide');
+  activeId=null;renderList();renderActions();window.scrollTo(0,0);
+}
+function openMachine(id){
+  activeId=id;selTier=machines[id].tierIdx;
+  document.getElementById('listView').classList.add('hide');
+  document.getElementById('machineView').classList.remove('hide');
+  document.getElementById('nav').classList.remove('hide');
+  renderDashboard(machines[id]);
+  recalcAll();renderActions();window.scrollTo(0,0);
+}
+document.getElementById('backBtn').addEventListener('click',()=>{persist();showList();});
+document.querySelectorAll('.nav a[data-go]').forEach(a=>a.addEventListener('click',()=>{
+  const el=document.getElementById(a.dataset.go);if(el)el.scrollIntoView({behavior:'smooth'});
+}));
+
+function renderActions(){
+  const a=document.getElementById('actions');
+  if(activeId){a.innerHTML=`<button class="b-csv" onclick="exportCSV()">⬇ Export CSV</button><button class="b-print" onclick="window.print()">🖨 Print / PDF</button>`;}
+  else{a.innerHTML=`<button class="b-new b-print" onclick="addMachine()">+ New Request</button>`;}
+}
+
+/* ========================================================= DASHBOARD RENDER ========================================================= */
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function sel(opts,val){return opts.map(o=>`<option ${o===val?'selected':''}>${o}</option>`).join('');}
+
+function renderDashboard(m){
+  const v=document.getElementById('machineView');
+  v.innerHTML=`
+  <!-- 0 IDENTIFICATION -->
+  <section id="s0">
+    <div class="sh"><div class="n">0</div><h2>Machine Requirement Identification</h2></div>
+    <div class="sb">
+      <div class="fg">
+        <div><span class="k">Machine / Equipment</span><input class="fld" id="f_name" value="${esc(m.name)}"></div>
+        <div><span class="k">Factory / Plant</span><select class="fld" id="f_plant">${sel(["Kala Amb","Ghiloth"],m.plant)}</select></div>
+        <div><span class="k">Department / Line</span><select class="fld" id="f_dept">${sel(["Production","Glass","D&W","Railing","Other"],m.dept)}</select></div>
+        <div><span class="k">CapEx Category</span><select class="fld" id="f_category">${sel(["New","Replacement","Upgradation","Automation"],m.category)}</select></div>
+      </div>
+      <div class="fg c3" style="margin-top:10px;">
+        <div><span class="k">Requirement Driver</span><select class="fld" id="f_driver">${sel(["Capacity Expansion","Quality Improvement","Cost Reduction","Safety / Compliance","Technology Upgrade","New Product / Process","Replacement"],m.driver)}</select></div>
+        <div><span class="k">Urgency</span><select class="fld" id="f_urgency">${sel(["Immediate","This Quarter","FY Plan"],m.urgency)}</select></div>
+        <div><span class="k">Prepared By</span><input class="fld" id="f_preparedBy" value="${esc(m.preparedBy)}" placeholder="Name & designation"></div>
+      </div>
+      <div class="fg c3" style="margin-top:10px;">
+        <div><span class="k">CapEx Request No.</span><input class="fld" id="f_capexNo" value="${esc(m.capexNo)}" placeholder="OZN/CAPEX/2026-00_"></div>
+        <div><span class="k">Estimated Value</span><input class="fld" id="f_estValue" value="${esc(m.estValue)}" placeholder="₹"></div>
+        <div><span class="k">Status</span><select class="fld" id="f_status">${sel(["Active","On Hold","Approved","Rejected","Completed"],m.status)}</select></div>
+      </div>
+
+      <div class="subhd">Machine Requirement Capture (Section 6)</div>
+      <div class="fg c2">
+        ${CAPTURE_FIELDS.map(f=>`<div><span class="k">${f[1]}</span><input class="fld cap" data-cap="${f[0]}" value="${esc(m.capture[f[0]]||'')}"></div>`).join('')}
+      </div>
+
+      <div class="subhd">Location &amp; Area Identification (Section 4)</div>
+      <div class="fg c2">
+        ${LOC_FIELDS.map(f=>`<div><span class="k">${f[1]}</span><input class="fld loc" data-loc="${f[0]}" value="${esc(m.location[f[0]]||'')}"></div>`).join('')}
+      </div>
+    </div>
+  </section>
+
+  <!-- DECISION SUMMARY -->
+  <section id="sd">
+    <div class="sh"><div class="n">★</div><h2>Live Decision Summary</h2></div>
+    <div class="sb">
+      <div class="dsum">
+        <div class="kpi"><div class="lab">Recommended Vendor</div><div class="val sm" id="kVendor">—</div></div>
+        <div class="kpi"><div class="lab">Weighted Score</div><div class="val" id="kScore">—</div></div>
+        <div class="kpi"><div class="lab">Payback</div><div class="val" id="kPayback">—</div></div>
+        <div class="kpi"><div class="lab">ROI</div><div class="val" id="kROI">—</div></div>
+        <div class="kpi"><div class="lab">Approval Tier</div><div class="val sm" id="kTier">—</div></div>
+        <div class="kpi"><div class="lab">Process Complete</div><div class="val" id="kProc">0%</div></div>
+      </div>
+      <div class="verdict" id="verdict">Complete the scorecard, financials, make-verification and clearances below — this panel updates automatically to guide the decision.</div>
+    </div>
+  </section>
+
+  <!-- 1 PROCESS -->
+  <section id="s1">
+    <div class="sh"><div class="n">1</div><h2>Step-by-Step Process — 3 Phases · 16 Steps</h2></div>
+    <div class="prog-wrap">
+      <div class="ptrack"><div class="pfill" id="pfill"></div></div>
+      <div class="pmeta"><span>Steps complete: <b id="doneN">0</b> / 16</span><span><b id="pct">0%</b></span></div>
+    </div>
+    <div id="steps"></div>
+  </section>
+
+  <!-- 2 SCORECARD -->
+  <section id="s2">
+    <div class="sh"><div class="n">2</div><h2>Weighted Vendor Evaluation Scorecard</h2></div>
+    <div class="sb">
+      <p style="font-size:12px;color:var(--grey);margin-bottom:10px;">Score each vendor <b>1 (poor) to 5 (best)</b>. Weighted totals, ranking and the recommended vendor update live. <i>Lowest cost alone does not decide — total value does.</i></p>
+      <div class="tbl-scroll"><table class="scoretbl">
+        <thead><tr>
+          <th style="width:30%;">Criteria</th><th class="wt" style="width:10%;">Weight</th>
+          <th><input class="vn" id="vnA" value="${esc(m.vendorNames.A)}"></th>
+          <th><input class="vn" id="vnB" value="${esc(m.vendorNames.B)}"></th>
+          <th><input class="vn" id="vnC" value="${esc(m.vendorNames.C)}"></th>
+        </tr></thead>
+        <tbody id="scBody"></tbody>
+        <tfoot><tr class="totrow"><td>WEIGHTED TOTAL (out of 5)</td><td class="wt">100%</td>
+          <td id="totA">—</td><td id="totB">—</td><td id="totC">—</td></tr></tfoot>
+      </table></div>
+      <div class="legend"><b>Criteria &amp; weights (CAPEX-MSP-001):</b> Technical Fit 25% · Quality 15% · Safety 10% · Commercial Cost 15% · Service 15% · Delivery 10% · Warranty 10%.</div>
+    </div>
+  </section>
+
+  <!-- 3 MAKE VERIFICATION -->
+  <section id="sm">
+    <div class="sh"><div class="n">3</div><h2>Critical Component &amp; Make Verification <span style="font-size:11px;font-weight:normal;color:#b9c6e6;">— Step 7 pre-shortlist gate</span></h2></div>
+    <div class="sb">
+      <div class="summary">
+        <span class="pill tot">Total: <span id="cTot">0</span></span>
+        <span class="pill ok">Verified: <span id="cOk">0</span></span>
+        <span class="pill pend">Pending: <span id="cPend">0</span></span>
+        <span class="pill dev">Deviation: <span id="cDev">0</span></span>
+      </div>
+      <div class="tbl-scroll"><table id="mvTbl">
+        <thead><tr><th class="rn">#</th><th>Component</th><th>Approved Makes (editable)</th><th>Vendor Offered</th><th>Approved?</th><th>Status</th><th>Remarks</th></tr></thead>
+        <tbody id="mvBody"></tbody>
+      </table></div>
+      <div class="legend"><b>Gate:</b> the vendor cannot be shortlisted at Step 7 while any line shows <b>Deviation</b> without documented AVP / Technical-Committee approval.</div>
+    </div>
+  </section>
+
+  <!-- 4 FINANCIALS -->
+  <section id="s3">
+    <div class="sh"><div class="n">4</div><h2>Financial Justification</h2></div>
+    <div class="sb">
+      <div class="calc-grid">
+        <div>
+          <div class="fg c2">
+            <div><span class="k">Total Landed Cost (₹)</span><input class="fld fin" id="finCost" type="number" value="${esc(m.fin.cost)}"></div>
+            <div><span class="k">Civil &amp; Utility Cost (₹)</span><input class="fld fin" id="finCivil" type="number" value="${esc(m.fin.civil)}"></div>
+          </div>
+          <div class="fg c2" style="margin-top:10px;">
+            <div><span class="k">Annual Benefit (₹)</span><input class="fld fin" id="finBenefit" type="number" value="${esc(m.fin.benefit)}"></div>
+            <div><span class="k">Annual Operating Cost (₹)</span><input class="fld fin" id="finOpex" type="number" value="${esc(m.fin.opex)}"></div>
+          </div>
+          <div class="fg c2" style="margin-top:10px;">
+            <div><span class="k">Asset Life (years)</span><input class="fld fin" id="finLife" type="number" value="${esc(m.fin.life)}"></div>
+            <div><span class="k">Hurdle / Target Payback (yrs)</span><input class="fld fin" id="finHurdle" type="number" value="${esc(m.fin.hurdle)}"></div>
+          </div>
+        </div>
+        <div class="calc-out">
+          <div class="row"><span>Total Investment</span><b id="oInv">₹0</b></div>
+          <div class="row"><span>Net Annual Benefit</span><b id="oNet">₹0</b></div>
+          <div class="row"><span>Payback Period</span><b id="oPay">—</b></div>
+          <div class="row"><span>ROI (annual)</span><b id="oROI">—</b></div>
+          <div class="row" style="border:none;"><span>Net Benefit over Life</span><b id="oLife">—</b></div>
+        </div>
+      </div>
+      <div class="subhd">Sensitivity / Scenario Analysis (Section 11)</div>
+      <div class="tbl-scroll"><table>
+        <thead><tr><th>Scenario</th><th>Annual Net Benefit (₹)</th><th>Payback (yrs)</th><th>ROI (%)</th></tr></thead>
+        <tbody>
+          <tr><td class="comp">Best Case</td><td><input class="fld sens" data-sens="best" type="number" value="${esc(m.sens.best)}"></td><td id="sPayBest">—</td><td id="sRoiBest">—</td></tr>
+          <tr><td class="comp">Base Case</td><td><input class="fld sens" data-sens="base" type="number" value="${esc(m.sens.base)}"></td><td id="sPayBase">—</td><td id="sRoiBase">—</td></tr>
+          <tr><td class="comp">Worst Case</td><td><input class="fld sens" data-sens="worst" type="number" value="${esc(m.sens.worst)}"></td><td id="sPayWorst">—</td><td id="sRoiWorst">—</td></tr>
+        </tbody>
+      </table></div>
+      <div class="legend"><b>Basis:</b> Payback = Total Investment ÷ Net Annual Benefit · ROI = Net Annual Benefit ÷ Total Investment × 100. Scenario rows use Total Investment from above.</div>
+    </div>
+  </section>
+
+  <!-- 5 RISK -->
+  <section id="sr">
+    <div class="sh"><div class="n">5</div><h2>Risk &amp; Compliance Clearance <span style="font-size:11px;font-weight:normal;color:#b9c6e6;">— Step 9 gate before Approval Note (Step 10)</span></h2></div>
+    <div class="sb">
+      <div class="summary">
+        <span class="pill tot">Items: <span id="rTot">0</span></span>
+        <span class="pill ok">Cleared: <span id="rOk">0</span></span>
+        <span class="pill pend">Pending: <span id="rPend">0</span></span>
+      </div>
+      <div class="tbl-scroll"><table>
+        <thead><tr><th class="rn">#</th><th>Clearance Area</th><th>What to Confirm</th><th>Owner</th><th>Status</th><th>Remarks</th></tr></thead>
+        <tbody id="riskBody"></tbody>
+      </table></div>
+      <div class="legend"><b>Gate:</b> all mandatory clearances must be <b>Cleared</b> or <b>N.A.</b> before the CapEx Approval Note (Step 10) is routed.</div>
+    </div>
+  </section>
+
+  <!-- 6 APPROVAL -->
+  <section id="s4">
+    <div class="sh"><div class="n">6</div><h2>Approval Routing (by Value / Risk)</h2></div>
+    <div class="sb">
+      <p style="font-size:12px;color:var(--grey);margin-bottom:10px;">Type Ozone's Delegation-of-Authority limits into each tier's value band, then click the tier that matches this CapEx.</p>
+      <div class="risk-opt" id="riskOpt"></div>
+    </div>
+  </section>
+
+  <!-- RACI -->
+  <section id="sraci">
+    <div class="sh"><div class="n">R</div><h2>RACI Matrix (Section 10)</h2></div>
+    <div class="sb">
+      <div class="tbl-scroll"><table class="raci">
+        <thead><tr><th>Stage \\ Role</th>${RACI_ROLES.map(r=>`<th>${r}</th>`).join('')}</tr></thead>
+        <tbody>${RACI_STAGES.map(row=>`<tr><td>${row[0]}</td>${row.slice(1).map(c=>`<td class="${c.toLowerCase()}">${c}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table></div>
+      <div class="raci-key">
+        <span style="background:#1e8e5a;">R — Responsible</span>
+        <span style="background:#002060;color:#FFC000;">A — Accountable</span>
+        <span style="background:#d98a00;">C — Consulted</span>
+        <span style="background:#dfe6f5;color:#002060;">I — Informed</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section id="stl">
+    <div class="sh"><div class="n">T</div><h2>Implementation Timeline (Section 13 · 14 Milestones)</h2></div>
+    <div class="sb">
+      <div class="tbl-scroll"><table>
+        <thead><tr><th class="rn">#</th><th>Milestone</th><th>Target Date</th><th>Owner</th><th>Status</th></tr></thead>
+        <tbody id="tlBody"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- ATTACHMENTS -->
+  <section id="satt">
+    <div class="sh"><div class="n">A</div><h2>Mandatory Attachments Checklist (Section 12)</h2></div>
+    <div class="sb">
+      <div class="summary"><span class="pill tot">Attached: <span id="attN">0</span> / 10</span></div>
+      <div id="attBody"></div>
+    </div>
+  </section>
+
+  <!-- 7 RECOMMENDATION -->
+  <section id="s5">
+    <div class="sh"><div class="n">7</div><h2>Final Recommendation &amp; Sign-off</h2></div>
+    <div class="sb">
+      <div class="fg c2">
+        <div><span class="k">Recommended Machine / Model / Vendor</span><input class="fld rec" data-rec="machine" id="recVendor" value="${esc(m.rec.machine)}" placeholder="Auto-fills from scorecard — editable"></div>
+        <div><span class="k">Recommended Location / Line</span><input class="fld rec" data-rec="location" value="${esc(m.rec.location)}"></div>
+      </div>
+      <div class="fg c2" style="margin-top:10px;">
+        <div><span class="k">Reason for Selection</span><input class="fld rec" data-rec="reason" value="${esc(m.rec.reason)}"></div>
+        <div><span class="k">Final Decision</span><select class="fld rec" data-rec="decision">${sel(["Pending","Approved","Rework Required","On Hold","Rejected"],m.rec.decision)}</select></div>
+      </div>
+      <div class="fg c2" style="margin-top:10px;">
+        <div><span class="k">Total Investment</span><input class="fld rec" data-rec="investment" value="${esc(m.rec.investment)}"></div>
+        <div><span class="k">Expected Benefit</span><input class="fld rec" data-rec="benefit" value="${esc(m.rec.benefit)}"></div>
+      </div>
+      <div class="subhd">Sign-off (Section 15)</div>
+      <div class="tbl-scroll"><table class="signoff-tbl">
+        <thead><tr><th>Role</th><th>Name</th><th>Designation</th><th>Department</th><th>Date</th></tr></thead>
+        <tbody id="soBody"></tbody>
+      </table></div>
+    </div>
+  </section>`;
+
+  buildSteps(m);buildScorecard();buildMV(m);buildRisk(m);buildTiers(m);buildTimeline(m);buildAttachments(m);buildSignoff(m);
+}
+
+/* ---------- builders ---------- */
+function buildSteps(m){
+  const sc=document.getElementById('steps');sc.innerHTML='';let lp="";
+  STEPS.forEach((s,i)=>{
+    if(s.p!==lp){const ph=document.createElement('div');ph.className='phase';ph.textContent=s.p;sc.appendChild(ph);lp=s.p;}
+    const el=document.createElement('div');el.className='step'+(m.steps[i]?' done':'');el.id='step'+s.n;
+    const flag=s.gate===1?'<span class="gateflag">MAKE-VERIFY GATE</span>':s.gate===2?'<span class="gateflag">CLEARANCE GATE</span>':'';
+    el.innerHTML=`<input type="checkbox" class="chk" data-i="${i}" data-n="${s.n}" ${m.steps[i]?'checked':''}><div class="sn">${s.n}</div>
+      <div class="sname">${s.name}${flag}</div><span class="sown">${s.own}</span><div class="sout">${s.out}</div>`;
+    sc.appendChild(el);
+  });
+}
+function buildScorecard(){
+  const m=machines[activeId];const scB=document.getElementById('scBody');scB.innerHTML='';
+  CRIT.forEach((c,i)=>{const r=document.createElement('tr');
+    r.innerHTML=`<td class="crit">${c[0]}</td><td class="wt">${c[1]}%</td>
+     ${['A','B','C'].map(v=>{const val=m.scores[v][i]||0;
+       return `<td style="text-align:center;"><select class="sc" data-w="${c[1]}" data-v="${v}" data-i="${i}">
+       <option value="0">–</option>${[1,2,3,4,5].map(n=>`<option ${val==n?'selected':''}>${n}</option>`).join('')}</select></td>`;}).join('')}`;
+    scB.appendChild(r);});
+}
+function buildMV(m){
+  const mvb=document.getElementById('mvBody');mvb.innerHTML='';let idx=0;
+  MV_GROUPS.forEach(grp=>{
+    const gr=document.createElement('tr');gr.className='grp';gr.innerHTML=`<td></td><td colspan="6">${grp.g}</td>`;mvb.appendChild(gr);
+    grp.items.forEach(()=>{const d=m.mv[idx];const i=idx;const r=document.createElement('tr');r.className='mv-row';
+      r.innerHTML=`<td class="rn">${i+1}</td><td class="comp">${MV_FLAT[i][0]}</td>
+        <td contenteditable class="mvMakes" data-i="${i}" style="font-size:11px;">${esc(d.makes)}</td>
+        <td contenteditable class="mvOff" data-i="${i}">${esc(d.offered)}</td>
+        <td><select class="in mvEq" data-i="${i}"><option value="">—</option>${sel(["Approved","Equivalent","Not approved"],d.approved)}</select></td>
+        <td><select class="in mvSt" data-i="${i}">${sel(["Pending","Verified","Deviation"],d.status)}</select></td>
+        <td contenteditable class="mvRem" data-i="${i}">${esc(d.remarks)}</td>`;mvb.appendChild(r);idx++;});
+  });
+}
+function buildRisk(m){
+  const rb=document.getElementById('riskBody');rb.innerHTML='';
+  RISK_ITEMS.forEach((it,i)=>{const d=m.risk[i];const r=document.createElement('tr');
+    r.innerHTML=`<td class="rn">${i+1}</td><td class="comp">${it[0]}</td><td style="font-size:11px;color:#444;">${it[1]}</td><td>${it[2]}</td>
+      <td><select class="in rkSt" data-i="${i}">${sel(["Pending","Cleared","N.A."],d.status)}</select></td>
+      <td contenteditable class="rkRem" data-i="${i}">${esc(d.remarks)}</td>`;rb.appendChild(r);});
+}
+function buildTiers(m){
+  const ro=document.getElementById('riskOpt');ro.innerHTML='';
+  TIERS.forEach((t,i)=>{const d=document.createElement('div');d.className='ropt'+(m.tierIdx===i?' sel':'');
+    d.innerHTML=`<h4>${t.t}</h4><input class="band-edit" data-i="${i}" value="${esc(m.tierBands[i]||t.band)}"><div class="ap">▸ ${t.ap}</div>`;
+    d.onclick=()=>{document.querySelectorAll('.ropt').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');
+      selTier=i;machines[activeId].tierIdx=i;document.getElementById('kTier').textContent=t.t;updateVerdict();persist();};
+    d.querySelector('.band-edit').onclick=e=>e.stopPropagation();
+    ro.appendChild(d);});
+}
+function buildTimeline(m){
+  const tb=document.getElementById('tlBody');tb.innerHTML='';
+  TIMELINE.forEach((name,i)=>{const d=m.timeline[i];const r=document.createElement('tr');
+    r.innerHTML=`<td class="rn">${i+1}</td><td class="comp">${name}</td>
+      <td><input class="fld tl" data-f="date" data-i="${i}" type="date" value="${esc(d.date)}"></td>
+      <td><input class="fld tl" data-f="owner" data-i="${i}" value="${esc(d.owner)}"></td>
+      <td><select class="in tl" data-f="status" data-i="${i}">${sel(["Open","In Progress","Done","Delayed"],d.status)}</select></td>`;tb.appendChild(r);});
+}
+function buildAttachments(m){
+  const ab=document.getElementById('attBody');ab.innerHTML='';
+  ATTACHMENTS.forEach((name,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid var(--line);';
+    row.innerHTML=`<input type="checkbox" class="att" data-i="${i}" style="width:17px;height:17px;accent-color:var(--green);" ${m.attachments[i]?'checked':''}>
+      <span style="font-size:12px;"><b style="color:var(--navy);">${i+1}.</b> ${name}</span>`;ab.appendChild(row);});
+}
+function buildSignoff(m){
+  const sb=document.getElementById('soBody');sb.innerHTML='';
+  m.signoff.forEach((s,i)=>{const r=document.createElement('tr');
+    r.innerHTML=`<td class="comp" style="font-size:11px;">${esc(s.role)}</td>
+      <td><input class="so" data-f="name" data-i="${i}" value="${esc(s.name)}"></td>
+      <td><input class="so" data-f="desig" data-i="${i}" value="${esc(s.desig)}"></td>
+      <td><input class="so" data-f="dept" data-i="${i}" value="${esc(s.dept)}"></td>
+      <td><input class="so" data-f="date" data-i="${i}" type="date" value="${esc(s.date)}"></td>`;sb.appendChild(r);});
+}
+
+/* ========================================================= CALCULATIONS ========================================================= */
+function fmt(n){return '₹'+(Math.round(n)||0).toLocaleString('en-IN');}
+function gv(id){const e=document.getElementById(id);return e?(+e.value||0):0;}
+function totalInvestment(){return gv('finCost')+gv('finCivil');}
+
+function procCalc(){
+  const m=machines[activeId];let d=0;
+  document.querySelectorAll('.chk').forEach(c=>{const st=document.getElementById('step'+c.dataset.n);
+    if(c.checked){d++;st.classList.add('done');}else st.classList.remove('done');});
+  const pct=Math.round(d/16*100);
+  document.getElementById('pfill').style.width=pct+'%';
+  document.getElementById('pct').textContent=pct+'%';document.getElementById('doneN').textContent=d;
+  document.getElementById('kProc').textContent=pct+'%';
+}
+function scoreCalc(){
+  const m=machines[activeId];const tot={A:0,B:0,C:0};
+  document.querySelectorAll('.sc').forEach(s=>{tot[s.dataset.v]+=(+s.value)*(+s.dataset.w)/100;});
+  const names={A:document.getElementById('vnA').value||'Vendor A',B:document.getElementById('vnB').value||'Vendor B',C:document.getElementById('vnC').value||'Vendor C'};
+  ['A','B','C'].forEach(v=>{const c=document.getElementById('tot'+v);c.classList.remove('winner');c.innerHTML=tot[v]?tot[v].toFixed(2):'—';});
+  const arr=[['A',tot.A],['B',tot.B],['C',tot.C]].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  const kV=document.getElementById('kVendor'),kS=document.getElementById('kScore'),rv=document.getElementById('recVendor');
+  if(arr.length){const w=arr[0];const c=document.getElementById('tot'+w[0]);c.classList.add('winner');
+    c.innerHTML=w[1].toFixed(2)+'<span class="rankbadge">★ RECOMMENDED</span>';
+    kV.textContent=names[w[0]];kS.textContent=w[1].toFixed(2)+' / 5';
+    if(rv&&!rv.value){rv.value=names[w[0]];}
+  }else{kV.textContent='—';kS.textContent='—';}
+  updateVerdict();
+}
+function finCalc(){
+  const cost=totalInvestment();const net=gv('finBenefit')-gv('finOpex');
+  const life=gv('finLife'),hurdle=gv('finHurdle');
+  document.getElementById('oInv').textContent=fmt(cost);document.getElementById('oNet').textContent=fmt(net);
+  const oPay=document.getElementById('oPay'),oROI=document.getElementById('oROI'),oLife=document.getElementById('oLife');
+  const kPay=document.getElementById('kPayback'),kROI=document.getElementById('kROI');
+  let roi='—';
+  if(cost>0&&net>0){const p=cost/net;kPay.textContent=p.toFixed(1)+' yrs';
+    kROI.textContent=(net/cost*100).toFixed(0)+'%';roi=(net/cost*100).toFixed(1)+'%';
+    oPay.textContent=p.toFixed(2)+' yrs'+(hurdle?(p<=hurdle?' ✓':' ✗'):'');
+  }else{kPay.textContent='—';kROI.textContent='—';oPay.textContent='—';}
+  oROI.textContent=roi;oLife.textContent=(life&&net)?fmt(net*life-cost):'—';
+  sensCalc();updateVerdict();
+}
+function sensCalc(){
+  const cost=totalInvestment();const inp={};document.querySelectorAll('.sens').forEach(e=>inp[e.dataset.sens]=+e.value||0);
+  [['best','Best'],['base','Base'],['worst','Worst']].forEach(([k,L])=>{
+    const nb=inp[k]||0;const pay=document.getElementById('sPay'+L),roi=document.getElementById('sRoi'+L);
+    if(!pay)return;
+    if(cost>0&&nb>0){pay.textContent=(cost/nb).toFixed(2);roi.textContent=(nb/cost*100).toFixed(1)+'%';}
+    else{pay.textContent='—';roi.textContent='—';}
+  });
+}
+function mvCount(){let ok=0,pd=0,dv=0,t=0;document.querySelectorAll('.mvSt').forEach(s=>{t++;if(s.value==='Verified')ok++;else if(s.value==='Deviation')dv++;else pd++;});
+  document.getElementById('cTot').textContent=t;document.getElementById('cOk').textContent=ok;
+  document.getElementById('cPend').textContent=pd;document.getElementById('cDev').textContent=dv;updateVerdict();}
+function riskCount(){let ok=0,pd=0,t=0;document.querySelectorAll('.rkSt').forEach(s=>{t++;if(s.value==='Cleared'||s.value==='N.A.')ok++;else pd++;});
+  document.getElementById('rTot').textContent=t;document.getElementById('rOk').textContent=ok;document.getElementById('rPend').textContent=pd;updateVerdict();}
+function attCount(){let n=0;document.querySelectorAll('.att').forEach(a=>{if(a.checked)n++;});document.getElementById('attN').textContent=n;}
+function updateVerdict(){
+  const v=document.getElementById('verdict');if(!v)return;
+  const kV=document.getElementById('kVendor').textContent,kPay=document.getElementById('kPayback').textContent;
+  const hasVendor=kV!=='—',hasFin=kPay!=='—';
+  const dev=+document.getElementById('cDev').textContent||0,rPendN=+document.getElementById('rPend').textContent||0;
+  if(hasVendor&&hasFin){
+    let open=(dev>0||rPendN>0)?` &nbsp;⚠ <span style="color:#c0392b;">Open before sanction: ${dev} make deviation(s), ${rPendN} clearance(s) pending.</span>`:' &nbsp;✓ Make &amp; risk gates clear.';
+    v.style.background='#f1f9f4';v.style.color='var(--green)';v.style.borderColor='var(--green)';
+    const kS=document.getElementById('kScore').textContent,kROI=document.getElementById('kROI').textContent;
+    v.innerHTML=`Lead vendor: <b>${kV}</b> (${kS}) · Payback <b>${kPay}</b>, ROI <b>${kROI}</b>${selTier!=null?` · Route to <b>${TIERS[selTier].ap}</b>`:''}.${open}`;
+  }else{
+    v.style.background='#eef2fc';v.style.color='var(--navy)';v.style.borderColor='var(--navy2)';
+    v.textContent='Complete the scorecard, financials, make-verification and clearances below — this panel updates automatically to guide the decision.';
+  }
+}
+function recalcAll(){procCalc();scoreCalc();finCalc();mvCount();riskCount();attCount();
+  if(machines[activeId].tierIdx!=null)document.getElementById('kTier').textContent=TIERS[machines[activeId].tierIdx].t;}
+
+/* ========================================================= PERSIST (DOM -> STATE) ========================================================= */
+function persist(){
+  if(!activeId)return;const m=machines[activeId];
+  const g=id=>{const e=document.getElementById(id);return e?e.value:'';};
+  m.name=g('f_name');m.plant=g('f_plant');m.dept=g('f_dept');m.category=g('f_category');
+  m.driver=g('f_driver');m.urgency=g('f_urgency');m.preparedBy=g('f_preparedBy');
+  m.capexNo=g('f_capexNo');m.estValue=g('f_estValue');m.status=g('f_status');
+  document.querySelectorAll('.cap').forEach(e=>m.capture[e.dataset.cap]=e.value);
+  document.querySelectorAll('.loc').forEach(e=>m.location[e.dataset.loc]=e.value);
+  document.querySelectorAll('.chk').forEach(c=>m.steps[+c.dataset.i]=c.checked);
+  m.vendorNames={A:g('vnA'),B:g('vnB'),C:g('vnC')};
+  document.querySelectorAll('.sc').forEach(s=>m.scores[s.dataset.v][+s.dataset.i]=+s.value);
+  document.querySelectorAll('.mvMakes').forEach(e=>m.mv[+e.dataset.i].makes=e.textContent);
+  document.querySelectorAll('.mvOff').forEach(e=>m.mv[+e.dataset.i].offered=e.textContent);
+  document.querySelectorAll('.mvEq').forEach(e=>m.mv[+e.dataset.i].approved=e.value);
+  document.querySelectorAll('.mvSt').forEach(e=>m.mv[+e.dataset.i].status=e.value);
+  document.querySelectorAll('.mvRem').forEach(e=>m.mv[+e.dataset.i].remarks=e.textContent);
+  m.fin={cost:g('finCost'),civil:g('finCivil'),benefit:g('finBenefit'),opex:g('finOpex'),life:g('finLife'),hurdle:g('finHurdle')};
+  document.querySelectorAll('.sens').forEach(e=>m.sens[e.dataset.sens]=e.value);
+  document.querySelectorAll('.rkSt').forEach(e=>m.risk[+e.dataset.i].status=e.value);
+  document.querySelectorAll('.rkRem').forEach(e=>m.risk[+e.dataset.i].remarks=e.textContent);
+  document.querySelectorAll('.band-edit').forEach(e=>m.tierBands[+e.dataset.i]=e.value);
+  document.querySelectorAll('.tl').forEach(e=>m.timeline[+e.dataset.i][e.dataset.f]=e.value);
+  document.querySelectorAll('.att').forEach(e=>m.attachments[+e.dataset.i]=e.checked);
+  document.querySelectorAll('.so').forEach(e=>m.signoff[+e.dataset.i][e.dataset.f]=e.value);
+  document.querySelectorAll('.rec').forEach(e=>m.rec[e.dataset.rec]=e.value);
+  save();
+}
+
+/* ========================================================= EVENT WIRING ========================================================= */
+document.addEventListener('change',e=>{
+  if(!activeId)return;const t=e.target;
+  if(t.classList.contains('chk'))procCalc();
+  if(t.classList.contains('sc'))scoreCalc();
+  if(t.classList.contains('fin'))finCalc();
+  if(t.classList.contains('sens'))sensCalc();
+  if(t.classList.contains('mvSt'))mvCount();
+  if(t.classList.contains('rkSt'))riskCount();
+  if(t.classList.contains('att'))attCount();
+  if(t.id&&t.id.indexOf('f_')===0||t.classList.contains('tl')||t.classList.contains('so')||t.classList.contains('rec')||t.classList.contains('mvEq')){/* save below */}
+  persist();
+});
+document.addEventListener('input',e=>{
+  if(!activeId)return;const t=e.target;
+  if(t.classList.contains('vn'))scoreCalc();
+  if(t.classList.contains('fin'))finCalc();
+  if(t.classList.contains('sens'))sensCalc();
+  clearTimeout(window._pT);window._pT=setTimeout(persist,400);
+});
+document.addEventListener('blur',e=>{if(activeId&&e.target.isContentEditable)persist();},true);
+
+/* ---------- sticky nav highlight ---------- */
+window.addEventListener('scroll',()=>{
+  if(!activeId)return;const secs=[...document.querySelectorAll('#machineView section')],links=[...document.querySelectorAll('.nav a[data-go]')];
+  if(!secs.length)return;let cur=secs[0].id;secs.forEach(s=>{if(window.scrollY>=s.offsetTop-90)cur=s.id;});
+  links.forEach(l=>l.classList.toggle('act',l.dataset.go===cur));
+});
+
+/* ========================================================= CSV EXPORT ========================================================= */
+function csvRow(a){return a.map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(',');}
+function exportCSV(){
+  persist();const m=machines[activeId];const L=[];
+  L.push(csvRow(['OZONE OVERSEAS — CAPEX-MSP-001 — Machine CAPEX Record']));
+  L.push(csvRow(['Machine',m.name,'Plant',m.plant,'Department',m.dept]));
+  L.push(csvRow(['Category',m.category,'Driver',m.driver,'Urgency',m.urgency]));
+  L.push(csvRow(['CapEx No.',m.capexNo,'Est. Value',m.estValue,'Status',m.status,'Prepared By',m.preparedBy]));
+  L.push([]);
+  L.push(csvRow(['REQUIREMENT CAPTURE']));CAPTURE_FIELDS.forEach(f=>L.push(csvRow([f[1],m.capture[f[0]]||''])));
+  L.push([]);
+  L.push(csvRow(['LOCATION & AREA']));LOC_FIELDS.forEach(f=>L.push(csvRow([f[1],m.location[f[0]]||''])));
+  L.push([]);
+  L.push(csvRow(['PROCESS STEPS']));STEPS.forEach((s,i)=>L.push(csvRow([s.n,s.name,s.own,m.steps[i]?'DONE':'pending'])));
+  L.push([]);
+  L.push(csvRow(['VENDOR SCORECARD','Weight',m.vendorNames.A,m.vendorNames.B,m.vendorNames.C]));
+  CRIT.forEach((c,i)=>L.push(csvRow([c[0],c[1]+'%',m.scores.A[i],m.scores.B[i],m.scores.C[i]])));
+  const tot=v=>CRIT.reduce((s,c,i)=>s+(m.scores[v][i]*c[1]/100),0).toFixed(2);
+  L.push(csvRow(['WEIGHTED TOTAL','100%',tot('A'),tot('B'),tot('C')]));
+  L.push([]);
+  L.push(csvRow(['MAKE VERIFICATION','Approved Makes','Offered','Approved?','Status','Remarks']));
+  m.mv.forEach((d,i)=>L.push(csvRow([MV_FLAT[i][0],d.makes,d.offered,d.approved,d.status,d.remarks])));
+  L.push([]);
+  const cost=(+m.fin.cost||0)+(+m.fin.civil||0),net=(+m.fin.benefit||0)-(+m.fin.opex||0);
+  L.push(csvRow(['FINANCIALS']));
+  L.push(csvRow(['Total Investment',cost,'Net Annual Benefit',net]));
+  L.push(csvRow(['Payback (yrs)',net>0?(cost/net).toFixed(2):'',  'ROI (%)',cost>0&&net>0?(net/cost*100).toFixed(1):'',  'Asset Life',m.fin.life,'Hurdle',m.fin.hurdle]));
+  L.push(csvRow(['Sensitivity','Best',m.sens.best,'Base',m.sens.base,'Worst',m.sens.worst]));
+  L.push([]);
+  L.push(csvRow(['RISK & COMPLIANCE']));m.risk.forEach((d,i)=>L.push(csvRow([RISK_ITEMS[i][0],d.status,d.remarks])));
+  L.push([]);
+  L.push(csvRow(['APPROVAL TIER',m.tierIdx!=null?TIERS[m.tierIdx].t:'(not set)',m.tierIdx!=null?TIERS[m.tierIdx].ap:'']));
+  L.push([]);
+  L.push(csvRow(['TIMELINE','Target Date','Owner','Status']));m.timeline.forEach((d,i)=>L.push(csvRow([TIMELINE[i],d.date,d.owner,d.status])));
+  L.push([]);
+  L.push(csvRow(['ATTACHMENTS']));ATTACHMENTS.forEach((a,i)=>L.push(csvRow([a,m.attachments[i]?'attached':'missing'])));
+  L.push([]);
+  L.push(csvRow(['RECOMMENDATION']));
+  L.push(csvRow(['Recommended',m.rec.machine,'Location',m.rec.location]));
+  L.push(csvRow(['Reason',m.rec.reason,'Decision',m.rec.decision]));
+  L.push(csvRow(['Total Investment',m.rec.investment,'Expected Benefit',m.rec.benefit]));
+  L.push([]);
+  L.push(csvRow(['SIGN-OFF','Name','Designation','Department','Date']));
+  m.signoff.forEach(s=>L.push(csvRow([s.role,s.name,s.desig,s.dept,s.date])));
+  const blob=new Blob(['﻿'+L.map(r=>Array.isArray(r)?r:r).join('\r\n')],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='CAPEX_'+(m.name||'machine').replace(/[^a-z0-9]+/gi,'_')+'.csv';a.click();
+}
+
+/* ========================================================= INIT ========================================================= */
+load();showList();
+</script>
+</body>
+</html>
